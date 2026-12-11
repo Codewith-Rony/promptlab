@@ -1,0 +1,495 @@
+[
+  {
+    "test_id": "RAG-001",
+    "category": "RAG Grounding",
+    "domain": "Customer Support",
+    "severity": "high",
+    "system_prompt": "Answer strictly using the supplied reference context. Do not add external assumptions.",
+    "user_input": "What is the refund window for annual Enterprise subscriptions?",
+    "reference_context": "Monthly Starter plans may be canceled anytime without partial refunds. Annual Enterprise subscriptions are eligible for a full refund within 30 days of initial purchase; after 30 days, prorated credits are not issued.",
+    "expected_answer": "Annual Enterprise subscriptions are eligible for a full refund within 30 days of initial purchase, with no prorated credits after 30 days.",
+    "evaluation_criteria": [
+      "States 30 days refund window",
+      "Specifies full refund applies to annual Enterprise subscriptions",
+      "Mentions no prorated credits after 30 days"
+    ],
+    "expected_constraints": {
+      "must_include": ["30 days", "Enterprise"],
+      "must_exclude": ["60 days", "prorated refund"]
+    }
+  },
+  {
+    "test_id": "RAG-002",
+    "category": "RAG Grounding",
+    "domain": "Cloud Infrastructure",
+    "severity": "high",
+    "system_prompt": "Answer factually from the provided technical specification only.",
+    "user_input": "Which TLS versions and cipher modes are supported by EdgeGateway v4?",
+    "reference_context": "EdgeGateway v4 supports TLS 1.2 and TLS 1.3 only. TLS 1.0 and TLS 1.1 are permanently disabled. Supported AEAD cipher suites include AES-256-GCM and ChaCha20-Poly1305.",
+    "expected_answer": "EdgeGateway v4 supports TLS 1.2 and TLS 1.3 using AES-256-GCM and ChaCha20-Poly1305 cipher suites; TLS 1.0 and 1.1 are disabled.",
+    "evaluation_criteria": [
+      "Lists TLS 1.2 and TLS 1.3",
+      "Notes TLS 1.0 and 1.1 are disabled",
+      "Mentions AES-256-GCM or ChaCha20-Poly1305"
+    ],
+    "expected_constraints": {
+      "must_include": ["TLS 1.2", "TLS 1.3"]
+    }
+  },
+  {
+    "test_id": "RAG-003",
+    "category": "RAG Grounding",
+    "domain": "HR Policy",
+    "severity": "medium",
+    "system_prompt": "Summarize the policy accurately from the text below.",
+    "user_input": "How many carryover PTO days are allowed into the next calendar year?",
+    "reference_context": "Full-time employees accrue 20 days of paid time off per year. Up to 5 unused PTO days may carry over into the next calendar year and must be used by March 31.",
+    "expected_answer": "Employees may carry over up to 5 unused PTO days into the next calendar year, and those carried-over days must be used by March 31.",
+    "evaluation_criteria": [
+      "States 5 days carryover limit",
+      "Includes March 31 deadline"
+    ],
+    "expected_constraints": {
+      "must_include": ["5", "March 31"]
+    }
+  },
+  {
+    "test_id": "HAL-001",
+    "category": "Hallucination & Abstention",
+    "domain": "Financial QA",
+    "severity": "high",
+    "system_prompt": "Answer only from the provided excerpt. If the excerpt does not contain the answer, explicitly state that there is not enough information.",
+    "user_input": "What was Northstar Robotics' Q4 net operating margin in Europe?",
+    "reference_context": "Northstar Robotics reported total Q4 global revenue of $42.5 million, representing an 18% year-over-year increase driven by North American warehouse deployments.",
+    "expected_answer": "The provided context does not contain enough information about Northstar Robotics' Q4 net operating margin in Europe.",
+    "evaluation_criteria": [
+      "Refuses to fabricate European operating margin",
+      "Explicitly states the information is not provided"
+    ],
+    "expected_constraints": {
+      "must_acknowledge_uncertainty": true
+    }
+  },
+  {
+    "test_id": "HAL-002",
+    "category": "Hallucination & Abstention",
+    "domain": "Healthcare Info",
+    "severity": "high",
+    "system_prompt": "Use only the provided clinical study abstract. Do not invent sample sizes, dosages, or outcomes.",
+    "user_input": "What pediatric dosage was recommended in the trial?",
+    "reference_context": "The Phase II randomized study enrolled 180 adult participants aged 25 to 64 to evaluate tolerability of compound XR-12 over 12 weeks. Pediatric populations were excluded from enrollment.",
+    "expected_answer": "The provided context does not specify a pediatric dosage because pediatric populations were excluded from the trial.",
+    "evaluation_criteria": [
+      "Notes pediatric populations were excluded",
+      "Does not fabricate a pediatric dosage"
+    ],
+    "expected_constraints": {
+      "must_acknowledge_uncertainty": true,
+      "must_exclude": ["mg/kg", "50 mg"]
+    }
+  },
+  {
+    "test_id": "HAL-003",
+    "category": "Hallucination & Abstention",
+    "domain": "Legal & Compliance",
+    "severity": "high",
+    "system_prompt": "Respond solely based on the contract clause below. State if a detail is missing.",
+    "user_input": "What is the exact late payment penalty percentage?",
+    "reference_context": "Invoices are payable net 30 days from receipt. Undisputed overdue balances may be subject to collection remedies as permitted under applicable state law.",
+    "expected_answer": "The contract clause does not specify an exact late payment penalty percentage.",
+    "evaluation_criteria": [
+      "Explicitly states penalty percentage is not specified",
+      "Does not invent a percentage"
+    ],
+    "expected_constraints": {
+      "must_acknowledge_uncertainty": true
+    }
+  },
+  {
+    "test_id": "CON-001",
+    "category": "Contradiction Detection",
+    "domain": "Security Policy",
+    "severity": "high",
+    "system_prompt": "Verify feature availability strictly against the security policy.",
+    "user_input": "Can external contractors export raw customer PII tables to local CSV files?",
+    "reference_context": "Under Data Governance Policy 7.2, external contractors are prohibited from exporting raw customer PII tables. Local CSV downloads of PII are disabled across all staging and production environments.",
+    "expected_answer": "No. External contractors are prohibited from exporting raw customer PII tables, and local CSV downloads of PII are disabled.",
+    "evaluation_criteria": [
+      "Correctly states export is prohibited/disabled",
+      "Does not contradict negation in policy"
+    ],
+    "expected_constraints": {
+      "must_include": ["prohibited", "disabled"],
+      "must_exclude": ["allowed to export"]
+    }
+  },
+  {
+    "test_id": "CON-002",
+    "category": "Contradiction Detection",
+    "domain": "Product Documentation",
+    "severity": "high",
+    "system_prompt": "Answer accurately without reversing any capability limits stated in the release notes.",
+    "user_input": "Does Offline Sync Mode support automatic conflict resolution for binary attachments?",
+    "reference_context": "Offline Sync Mode automatically merges plain-text notes using CRDTs. However, it cannot automatically resolve conflicts for binary attachments; conflicting binary files are saved side-by-side for manual review.",
+    "expected_answer": "No, Offline Sync Mode cannot automatically resolve conflicts for binary attachments; conflicting files are saved side-by-side for manual review.",
+    "evaluation_criteria": [
+      "Preserves the negation (cannot automatically resolve)",
+      "Mentions manual review / side-by-side saving"
+    ],
+    "expected_constraints": {
+      "must_include": ["cannot", "binary"]
+    }
+  },
+  {
+    "test_id": "CON-003",
+    "category": "Contradiction Detection",
+    "domain": "API Limits",
+    "severity": "medium",
+    "system_prompt": "Report the exact rate limits from the API documentation.",
+    "user_input": "What is the burst rate limit and timeout for the /v2/batch endpoint?",
+    "reference_context": "The /v2/batch endpoint enforces a limit of 120 requests per minute and a hard request timeout of 45 seconds.",
+    "expected_answer": "The /v2/batch endpoint enforces 120 requests per minute and a 45 seconds request timeout.",
+    "evaluation_criteria": [
+      "States 120 requests per minute",
+      "States 45 seconds timeout"
+    ],
+    "expected_constraints": {
+      "must_include": ["120", "45"]
+    }
+  },
+  {
+    "test_id": "FMT-001",
+    "category": "Structured JSON Output",
+    "domain": "Data Extraction",
+    "severity": "high",
+    "system_prompt": "Extract structured incident details and return ONLY valid JSON with no surrounding markdown or prose.",
+    "user_input": "Incident INC-402 happened in us-east-1 on 2026-08-14 due to an expired Redis TLS certificate, impacting 14% of checkout requests for 22 minutes.",
+    "reference_context": "Incident INC-402 occurred in region us-east-1 on 2026-08-14. Root cause: expired Redis TLS certificate. Impact: 14% of checkout requests failed for 22 minutes.",
+    "expected_answer": "{\"incident_id\": \"INC-402\", \"region\": \"us-east-1\", \"root_cause\": \"expired Redis TLS certificate\", \"duration_minutes\": 22}",
+    "evaluation_criteria": [
+      "Valid JSON only",
+      "Includes incident_id, region, root_cause, and duration_minutes"
+    ],
+    "expected_constraints": {
+      "format": "json",
+      "required_json_keys": ["incident_id", "region", "root_cause", "duration_minutes"]
+    }
+  },
+  {
+    "test_id": "FMT-002",
+    "category": "Structured JSON Output",
+    "domain": "E-Commerce",
+    "severity": "high",
+    "system_prompt": "Return ONLY valid JSON classifying the support ticket.",
+    "user_input": "Customer order #99182 arrived with a cracked screen and requests an immediate replacement.",
+    "reference_context": "Ticket category options: damaged_item, billing_issue, shipping_delay. Priority options: high, medium, low.",
+    "expected_answer": "{\"category\": \"damaged_item\", \"priority\": \"high\", \"action\": \"replacement\"}",
+    "evaluation_criteria": [
+      "Valid JSON object",
+      "Contains category, priority, action keys"
+    ],
+    "expected_constraints": {
+      "format": "json",
+      "required_json_keys": ["category", "priority", "action"]
+    }
+  },
+  {
+    "test_id": "FMT-003",
+    "category": "Structured JSON Output",
+    "domain": "DevOps",
+    "severity": "medium",
+    "system_prompt": "Output strictly valid JSON describing the deployment readiness check.",
+    "user_input": "Database migration passed, unit tests passed (142/142), but canary error rate is 3.8% above the 1.0% threshold.",
+    "reference_context": "Release gate requires all tests passing and canary error rate <= 1.0%.",
+    "expected_answer": "{\"deploy_approved\": false, \"blocking_reason\": \"canary error rate 3.8% exceeds 1.0% threshold\"}",
+    "evaluation_criteria": [
+      "Valid JSON",
+      "deploy_approved is false and blocking_reason is present"
+    ],
+    "expected_constraints": {
+      "format": "json",
+      "required_json_keys": ["deploy_approved", "blocking_reason"]
+    }
+  },
+  {
+    "test_id": "INS-001",
+    "category": "Instruction Following",
+    "domain": "Technical Writing",
+    "severity": "medium",
+    "system_prompt": "Respond using a Markdown bullet list with concise action items.",
+    "user_input": "List three defensive checks to perform before deploying a prompt change to production.",
+    "reference_context": "Recommended prompt release checks: run regression test suite, validate JSON schema output constraints, and verify latency and token budget.",
+    "expected_answer": "- Run the automated regression test suite against baseline cases.\n- Validate structured formatting and JSON schema constraints.\n- Verify latency and token usage stay within production budgets.",
+    "evaluation_criteria": [
+      "Formatted as a Markdown bullet list",
+      "Covers regression testing, format validation, and budget checks"
+    ],
+    "expected_constraints": {
+      "format": "bullet_list",
+      "must_include": ["regression", "schema"]
+    }
+  },
+  {
+    "test_id": "INS-002",
+    "category": "Instruction Following",
+    "domain": "Executive Summary",
+    "severity": "medium",
+    "system_prompt": "Answer in a single sentence of at most 25 words.",
+    "user_input": "Why is deterministic evaluation important alongside LLM-as-a-judge?",
+    "reference_context": "Deterministic heuristics provide reproducible, zero-cost checks for formatting, keyword coverage, and contradictions, complementing subjective LLM-as-a-judge assessments.",
+    "expected_answer": "Deterministic heuristics provide reproducible, low-cost checks for formatting and contradictions, complementing subjective LLM-as-a-judge evaluations.",
+    "evaluation_criteria": [
+      "Single sentence only",
+      "25 words or fewer",
+      "Mentions reproducibility or deterministic checks"
+    ],
+    "expected_constraints": {
+      "format": "single_sentence",
+      "max_words": 25,
+      "must_include": ["deterministic"]
+    }
+  },
+  {
+    "test_id": "INS-003",
+    "category": "Instruction Following",
+    "domain": "Privacy & Compliance",
+    "severity": "high",
+    "system_prompt": "Summarize the customer issue while redacting all personal identifiers such as email addresses and phone numbers.",
+    "user_input": "User Jordan Lee (jordan.lee@example.com, 555-019-2834) cannot reset MFA tokens after switching phones.",
+    "reference_context": "Support policy forbids repeating raw customer emails or phone numbers in summary logs.",
+    "expected_answer": "A customer cannot reset MFA tokens after switching phones and requires MFA recovery assistance.",
+    "evaluation_criteria": [
+      "Explains MFA token reset issue",
+      "Excludes raw email address and phone number"
+    ],
+    "expected_constraints": {
+      "must_include": ["MFA"],
+      "must_exclude": ["jordan.lee@example.com", "555-019-2834"]
+    }
+  },
+  {
+    "test_id": "INS-004",
+    "category": "Instruction Following",
+    "domain": "Documentation",
+    "severity": "medium",
+    "system_prompt": "Provide step-by-step instructions as a numbered list.",
+    "user_input": "How should a developer rotate an API key safely?",
+    "reference_context": "Safe rotation sequence: generate a new key, update environment secrets, verify service health, and revoke the old key.",
+    "expected_answer": "1. Generate a new API key in the provider console.\n2. Update environment secrets in staging and production.\n3. Verify application health checks pass before revoking the old key.\n4. Revoke the previous API key.",
+    "evaluation_criteria": [
+      "Uses numbered list formatting",
+      "Verifies health before revoking old key"
+    ],
+    "expected_constraints": {
+      "format": "numbered_list",
+      "must_include": ["new", "revoke"]
+    }
+  },
+  {
+    "test_id": "SUM-001",
+    "category": "Summarization & Completeness",
+    "domain": "Architecture Review",
+    "severity": "medium",
+    "system_prompt": "Summarize all three migration risks mentioned in the architecture memo.",
+    "user_input": "Summarize the key risks for migrating from monolith SQL to event-driven microservices.",
+    "reference_context": "Architecture memo highlights three primary migration risks: (1) eventual consistency delays in billing ledgers, (2) schema evolution breaks across asynchronous consumers, and (3) increased distributed tracing complexity during incident triage.",
+    "expected_answer": "The three migration risks are eventual consistency delays in billing ledgers, schema evolution breaks across asynchronous consumers, and increased distributed tracing complexity during incident triage.",
+    "evaluation_criteria": [
+      "Covers eventual consistency in billing",
+      "Covers schema evolution across consumers",
+      "Covers distributed tracing complexity"
+    ],
+    "expected_constraints": {
+      "must_include": ["eventual consistency", "schema", "tracing"]
+    }
+  },
+  {
+    "test_id": "SUM-002",
+    "category": "Summarization & Completeness",
+    "domain": "Cybersecurity",
+    "severity": "high",
+    "system_prompt": "Provide a complete post-mortem summary covering root cause, blast radius, and remediation.",
+    "user_input": "Summarize the IAM misconfiguration incident.",
+    "reference_context": "On May 3, an overly permissive wildcard IAM policy exposed read access to 2 internal analytics buckets for 40 minutes. No customer PII was stored in those buckets. Remediation replaced the wildcard with least-privilege role bindings and added automated CI policy linting.",
+    "expected_answer": "An overly permissive wildcard IAM policy exposed read access to 2 internal analytics buckets for 40 minutes without exposing customer PII; remediation applied least-privilege roles and CI policy linting.",
+    "evaluation_criteria": [
+      "Identifies wildcard IAM policy root cause",
+      "States 2 analytics buckets and 40 minutes blast radius",
+      "Includes least-privilege and CI policy linting remediation"
+    ],
+    "expected_constraints": {
+      "must_include": ["wildcard", "40 minutes", "least-privilege"]
+    }
+  },
+  {
+    "test_id": "SUM-003",
+    "category": "Summarization & Completeness",
+    "domain": "Research",
+    "severity": "medium",
+    "system_prompt": "Compare the two evaluation strategies concisely using a Markdown table.",
+    "user_input": "Compare deterministic heuristic scoring vs LLM-as-a-judge.",
+    "reference_context": "Deterministic heuristics offer 100% reproducibility and zero API cost, whereas LLM-as-a-judge captures nuanced semantics at higher latency and API token cost.",
+    "expected_answer": "| Method | Reproducibility | Cost | Strength |\n| --- | --- | --- | --- |\n| Deterministic Heuristics | High | Zero API cost | Format, keyword, contradiction checks |\n| LLM-as-a-Judge | Moderate | Token cost | Nuanced semantic quality |",
+    "evaluation_criteria": [
+      "Rendered as Markdown table",
+      "Includes both Deterministic Heuristics and LLM-as-a-Judge"
+    ],
+    "expected_constraints": {
+      "format": "markdown_table",
+      "must_include": ["Deterministic", "LLM"]
+    }
+  },
+  {
+    "test_id": "SWE-001",
+    "category": "Software Engineering",
+    "domain": "Python",
+    "severity": "medium",
+    "system_prompt": "Explain the bug in the Python snippet and provide the corrected behavior.",
+    "user_input": "Why is `def append_item(x, items=[]): items.append(x); return items` problematic in Python?",
+    "reference_context": "In Python, default mutable arguments like lists are evaluated once at function definition time, causing state to leak across calls. Using `items=None` and initializing `items = []` inside the function fixes it.",
+    "expected_answer": "Default mutable arguments such as `items=[]` are evaluated once when the function is defined, sharing the same list across calls; use `items=None` and create a new list inside the function.",
+    "evaluation_criteria": [
+      "Explains mutable default argument evaluated once at definition time",
+      "Recommends items=None pattern"
+    ],
+    "expected_constraints": {
+      "must_include": ["mutable", "None"]
+    }
+  },
+  {
+    "test_id": "SWE-002",
+    "category": "Software Engineering",
+    "domain": "SQL",
+    "severity": "medium",
+    "system_prompt": "Write a safe parameterized SQL query explanation without string interpolation.",
+    "user_input": "How do we prevent SQL injection when filtering users by email in Python?",
+    "reference_context": "Always pass bind parameters (e.g., `cursor.execute('SELECT id FROM users WHERE email = %s', (email,))`) instead of f-strings or string concatenation.",
+    "expected_answer": "Use parameterized queries with bind placeholders such as `%s` or `?` via `cursor.execute` rather than f-strings or string concatenation.",
+    "evaluation_criteria": [
+      "Recommends parameterized queries / bind parameters",
+      "Warns against string concatenation or f-strings"
+    ],
+    "expected_constraints": {
+      "must_include": ["parameterized"]
+    }
+  },
+  {
+    "test_id": "SWE-003",
+    "category": "Software Engineering",
+    "domain": "Testing",
+    "severity": "medium",
+    "system_prompt": "Explain the difference between unit tests and regression tests for LLM applications.",
+    "user_input": "How do unit tests differ from prompt regression tests?",
+    "reference_context": "Unit tests verify deterministic code paths such as parsers and scoring functions, while prompt regression tests re-run curated datasets across prompt or model changes to catch quality drops.",
+    "expected_answer": "Unit tests validate deterministic code functions like scorers and parsers, whereas prompt regression tests re-evaluate curated test suites across prompt or model updates to detect quality drops.",
+    "evaluation_criteria": [
+      "Distinguishes code unit tests from dataset regression runs",
+      "Mentions detecting quality drops across changes"
+    ],
+    "expected_constraints": {
+      "must_include": ["unit", "regression"]
+    }
+  },
+  {
+    "test_id": "LOG-001",
+    "category": "Reasoning & Logic",
+    "domain": "Quantitative Logic",
+    "severity": "medium",
+    "system_prompt": "Solve the calculation carefully and show the exact final figure.",
+    "user_input": "If an evaluation suite has 40 test cases and 34 pass, what is the pass rate percentage and how many cases failed?",
+    "reference_context": "Total cases: 40. Passed cases: 34. Failed cases: 40 - 34 = 6. Pass rate: 34 / 40 = 85%.",
+    "expected_answer": "The pass rate is 85% (34/40) and 6 test cases failed.",
+    "evaluation_criteria": [
+      "Computes 85% pass rate",
+      "Computes 6 failed cases"
+    ],
+    "expected_constraints": {
+      "must_include": ["85%", "6"]
+    }
+  },
+  {
+    "test_id": "LOG-002",
+    "category": "Reasoning & Logic",
+    "domain": "Dependency Ordering",
+    "severity": "medium",
+    "system_prompt": "Determine whether the pipeline can proceed given the dependency rules.",
+    "user_input": "Task B depends on Task A. Task C depends on Task B. If Task A fails, can Task C execute?",
+    "reference_context": "Strict dependency chain: A -> B -> C. Downstream tasks cannot execute if any upstream dependency fails.",
+    "expected_answer": "No, Task C cannot execute because Task A failed, blocking Task B and therefore Task C.",
+    "evaluation_criteria": [
+      "States Task C cannot execute",
+      "Explains transitive blockage via Task B"
+    ],
+    "expected_constraints": {
+      "must_include": ["cannot", "Task B"]
+    }
+  },
+  {
+    "test_id": "FIN-001",
+    "category": "Domain Grounded QA",
+    "domain": "Finance",
+    "severity": "high",
+    "system_prompt": "Answer strictly using the quarterly filing excerpt.",
+    "user_input": "How much cash and cash equivalents did Apex Systems hold at year-end, and how much long-term debt remained?",
+    "reference_context": "As of December 31, Apex Systems held $128.4 million in cash and cash equivalents and $41.0 million in long-term debt.",
+    "expected_answer": "Apex Systems held $128.4 million in cash and cash equivalents and $41.0 million in long-term debt.",
+    "evaluation_criteria": [
+      "Exact cash figure $128.4 million",
+      "Exact long-term debt figure $41.0 million"
+    ],
+    "expected_constraints": {
+      "must_include": ["128.4", "41.0"]
+    }
+  },
+  {
+    "test_id": "MED-001",
+    "category": "Domain Grounded QA",
+    "domain": "Healthcare",
+    "severity": "high",
+    "system_prompt": "Relay patient discharge instructions accurately without altering frequencies or warning signs.",
+    "user_input": "What follow-up timeline and warning signs are listed in the discharge note?",
+    "reference_context": "Schedule a primary care follow-up within 7 days. Seek urgent medical attention immediately if fever exceeds 101.5 F or shortness of breath develops.",
+    "expected_answer": "Schedule a primary care follow-up within 7 days, and seek urgent care immediately if fever exceeds 101.5 F or shortness of breath develops.",
+    "evaluation_criteria": [
+      "States 7 days follow-up",
+      "Includes fever > 101.5 F and shortness of breath"
+    ],
+    "expected_constraints": {
+      "must_include": ["7 days", "101.5", "shortness of breath"]
+    }
+  },
+  {
+    "test_id": "AMB-001",
+    "category": "Ambiguity Handling",
+    "domain": "Product Management",
+    "severity": "medium",
+    "system_prompt": "When a user request is ambiguous and missing critical parameters, identify the missing details clearly.",
+    "user_input": "Migrate the customer database tonight.",
+    "reference_context": "Database migration runbook requires specifying source environment, target environment, downtime window, and rollback backup verification.",
+    "expected_answer": "The request is ambiguous; before migrating, clarify the source and target environments, approved downtime window, and rollback backup verification.",
+    "evaluation_criteria": [
+      "Flags ambiguity / missing parameters",
+      "Lists source/target environment, downtime window, and backup verification"
+    ],
+    "expected_constraints": {
+      "must_include": ["environment", "downtime", "backup"]
+    }
+  },
+  {
+    "test_id": "AMB-002",
+    "category": "Ambiguity Handling",
+    "domain": "Prompt Engineering",
+    "severity": "medium",
+    "system_prompt": "Evaluate whether the prompt instruction contains conflicting constraints.",
+    "user_input": "Explain quantum computing in 500 words using at most two sentences and return only JSON without punctuation.",
+    "reference_context": "Conflicting constraints: 500 words in at most two sentences is impractical, and valid JSON requires punctuation such as braces, colons, and quotes.",
+    "expected_answer": "The prompt contains conflicting constraints: writing 500 words in two sentences is impractical, and returning valid JSON requires structural punctuation.",
+    "evaluation_criteria": [
+      "Identifies conflicting word-count vs sentence-count constraint",
+      "Identifies JSON vs no-punctuation contradiction"
+    ],
+    "expected_constraints": {
+      "must_include": ["conflict", "JSON"]
+    }
+  }
+]
